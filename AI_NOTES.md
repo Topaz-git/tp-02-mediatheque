@@ -83,9 +83,9 @@ décisions, pas un roman.
 
 ## MED-204 - Quality gate de mutation
 
-- Score mesuré :
-- Seuil choisi, et pourquoi :
-- Score de la Pull Request de preuve :
+- Score mesuré : 96 % global (82/85 mutants tués lors du relevé complet).
+- Seuil choisi, et pourquoi : 90 %. Il est inférieur à 100 % pour tolérer les mutants équivalents ou impossibles à tuer, mais assez supérieur au niveau faible pour refuser une affaiblissement sensible des tests.
+- Score de la Pull Request de preuve : 82 % (70/85 mutants tués) après suppression locale des `assertEquals` de `ServiceReservationTest`; PIT échoue alors sous le seuil 90. Il reste à effectuer cette preuve sur une vraie branche/Pull Request pour obtenir la preuve CI demandée.
 
 ## MED-205 (bonus) - Revue par Copilot
 
