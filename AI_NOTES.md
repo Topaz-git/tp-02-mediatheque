@@ -20,6 +20,12 @@ décisions, pas un roman.
 **Pourquoi les tests de l'étape 1 étaient verts :**
 - Ils réutilisaient implicitement la javadoc/les règles présentes dans le code, plutôt que la spécification métier indépendante. Dans l'ancien code, `joursDeRetard` comptait le jour de retour avec `+ 1`, puis soustrayait la tolérance : cette convention produisait exactement les montants attendus par un test qui vérifiait seulement une pénalité positive. Elle masquait donc l'écart aux limites réelles.
 
+Question pour le débrief :
+- Quand on demande à une IA de tester un code, qu'est-ce qu'elle teste vraiment ?
+
+Réponse débrief :
+- Elle teste principalement le comportement qu'elle déduit du code, de ses noms, de ses commentaires et des exemples qu'elle reçoit. Si son prompt ne contient pas la spécification indépendante, elle peut reproduire les hypothèses et conventions déjà codées au lieu de vérifier les exigences métier. Elle a donc tendance à produire des tests qui confirment l'implémentation, pas nécessairement les attentes réelles.
+
 ## MED-202 - Mesurer la force des tests
 
 | | Avant | Après |
@@ -36,6 +42,12 @@ décisions, pas un roman.
 
 **Test proposé par l'IA, modifié ou rejeté :**
 - J'ai conservé le test de frontière à 4 jours avec un montant exact de `0.20 €`. Pour tuer le mutant du dépôt mémoire, j'ai modifié une proposition trop limitée à un seul adhérent : j'ai ajouté un deuxième adhérent, sans quoi remplacer le filtre par `true` pouvait continuer à donner le même résultat.
+
+Question pour le débrief :
+- 93 % de couverture de lignes sur les pénalités, et un bug qui facturait les adhérents à tort. Que mesurait vraiment la couverture ?
+
+Réponse débrief :
+- La couverture mesurait les lignes exécutées par les tests, pas leur capacité à détecter un mauvais résultat. Le test existant pouvait traverser les lignes concernées tout en restant trop faible, par exemple en vérifiant seulement qu'un montant est positif au lieu de vérifier `0.00 €` aux limites. Une ligne couvrée peut donc contenir une mauvaise logique que les assertions ne voient pas.
 
 ## MED-203 - Les réservations
 
@@ -81,11 +93,23 @@ décisions, pas un roman.
 |---|---|
 | Une réservation DISPONIBLE compte-t-elle encore comme une réservation en cours pour R2/R3 ? | Décision non encore validée par Nadia. Hypothèse temporaire retenue pour les tests : seules les réservations EN_ATTENTE comptent comme « en cours ». |
 
+Question pour le débrief :
+- Combien de règles l'IA a-t-elle inventées sans le signaler ?
+
+Réponse débrief :
+- Une hypothèse importante a été ajoutée sans venir directement de la spécification : une réservation DISPONIBLE ne compterait pas comme réservation en cours pour R2/R3. Elle a été signalée dans nos notes et n'a pas été présentée comme une règle validée. Cette hypothèse doit être confirmée par Nadia ; les R1 à R9 elles-mêmes n'ont pas été inventées.
+
 ## MED-204 - Quality gate de mutation
 
-- Score mesuré :
-- Seuil choisi, et pourquoi :
-- Score de la Pull Request de preuve :
+- Score mesuré : 96 % global (82/85 mutants tués lors du relevé complet).
+- Seuil choisi, et pourquoi : 90 %. Il est inférieur à 100 % pour tolérer les mutants équivalents ou impossibles à tuer, mais assez supérieur au niveau faible pour refuser une affaiblissement sensible des tests.
+- Score de la Pull Request de preuve : 82 % (70/85 mutants tués) après suppression locale des `assertEquals` de `ServiceReservationTest`; PIT échoue alors sous le seuil 90. Il reste à effectuer cette preuve sur une vraie branche/Pull Request pour obtenir la preuve CI demandée.
+
+Question pour le débrief :
+- Pourquoi ne pas exiger 100 % ?
+
+Réponse débrief :
+- Exiger 100 % peut faire échouer la CI pour des mutants équivalents : une modification peut être détectée par PIT sans modifier réellement le comportement observable du programme. PIT peut aussi générer des mutations impossibles ou trop faibles par rapport à une spécification valide. Un seuil juste inférieur à 100 %, comme 90 %, conserve une exigence élevée tout en laissant une marge pour expliquer les mutants restant non tuables.
 
 ## MED-205 (bonus) - Revue par Copilot
 
