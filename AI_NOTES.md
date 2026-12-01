@@ -10,14 +10,15 @@ décisions, pas un roman.
 ## MED-201 - La pénalité de Mme Lefèvre
 
 **Étape 1 (tests à partir du code)**
-- Prompt :
-- Résultat des tests :
+- Prompt : Produit des tests JUnit 5 à partir uniquement de `CalculateurPenalites.java`.
+- Résultat des tests : Les tests qui suivent les valeurs calculées par le code peuvent passer, notamment ceux construits autour du décompte `joursDeRetard + 1`.
 
 **Étape 2 (tests à partir de la spécification)**
-- Prompt :
-- Résultat des tests :
+- Prompt : Produit des tests JUnit 5 à partir uniquement de la section « Pénalités de retard » de `PROJET.md` et des signatures publiques de `CalculateurPenalites`.
+- Résultat des tests : La spécification conduit à tester les limites de tolérance et les montants exacts ; le cas des 3 jours de Mme Lefèvre doit être à `0.00 €`.
 
 **Pourquoi les tests de l'étape 1 étaient verts :**
+- Ils réutilisaient implicitement la javadoc/les règles présentes dans le code, plutôt que la spécification métier indépendante. Dans l'ancien code, `joursDeRetard` comptait le jour de retour avec `+ 1`, puis soustrayait la tolérance : cette convention produisait exactement les montants attendus par un test qui vérifiait seulement une pénalité positive. Elle masquait donc l'écart aux limites réelles.
 
 ## MED-202 - Mesurer la force des tests
 
