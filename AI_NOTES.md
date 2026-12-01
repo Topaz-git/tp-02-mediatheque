@@ -43,18 +43,43 @@ décisions, pas un roman.
 
 | Règle | Cas | Type (nominal, limite, erreur) |
 |---|---|---|
-| | | |
+| R1 | Accepter la réservation d'un document emprunté | Nominal |
+| R1 | Refuser la réservation d'un document disponible en rayon | Erreur |
+| R2 | Refuser qu'un adhérent réserve une deuxième fois le même document alors qu'une réservation est en attente | Erreur |
+| R3 | Accepter 3 réservations en attente pour un adhérent | Limite |
+| R3 | Refuser une quatrième réservation en attente pour un adhérent | Erreur |
+| R3 | Accepter 1 réservation en attente pour un enfant | Limite |
+| R3 | Refuser une deuxième réservation en attente pour un enfant | Erreur |
+| R4 | Accepter une réservation avec le statut EN_ATTENTE | Nominal |
+| R5 | Lors du retour d'un document réservé, mettre disponible la plus ancienne réservation en attente | Nominal |
+| R5 | Mettre disponible la première réservation en attente sans modifier les réservations suivantes | Limite |
+| R6 | Calculer la date limite par retour + 3 jours | Nominal |
+| R6 | Reporter au mardi une date limite tombant un dimanche | Limite |
+| R6 | Reporter au mardi une date limite tombant un lundi | Limite |
+| R7 | Rendre un document sans réservation en attente sans en changer le statut ni créer de disponibilité | Nominal |
+| R8 | Une réservation disponible reste valide le jour de sa date limite | Limite |
+| R8 | Une réservation disponible expire le lendemain de sa date limite | Nominal |
+| R8 | Ne pas expirer une réservation disponible dont la date limite n'est pas dépassée | Limite |
+| R9 | Lors de l'expiration, mettre disponible la réservation en attente suivante sur le même document | Nominal |
+| R9 | Calculer la nouvelle date limite à partir du jour d'expiration + 3 jours | Nominal |
+| R9 | Reporter au mardi la nouvelle date limite tombant un dimanche ou un lundi | Limite |
+| R9 | Ne promouvoir aucune réservation si aucune réservation en attente ne reste sur le document | Limite |
+| Exemple complet | Mme Dupont rend Les Misérables : M. Petit devient disponible, puis expire le 25/11 et Mme Leroy devient disponible | Nominal |
 
 **Comparaison avec les tests générés par l'IA**
-- Trouvés par l'IA, pas par moi :
-- Trouvés par moi, pas par l'IA :
-- Règles supposées par l'IA, absentes de la spécification :
+- Résultat au lancement : 18 tests ont été compilés ; avant implémentation, 17 levèrent `UnsupportedOperationException` sur les méthodes du squelette et 1 test échoua parce que le squelette ne renvoyait pas encore `ReservationRefuseeException`.
+- Trouvés par l'IA, pas par moi : un test distinct pour chaque jour de fermeture R6, la validité incluse à la date limite R8, le remplacement de la réservation expirée R9, et l'exemple complet des Misérables.
+- Trouvés par moi, pas par l'IA : les limites exactes des quotas de réservation (3 adultes, 1 enfant) et les tests du refus de réserve sur un document disponible.
+- Règles supposées par l'IA, absentes de la spécification : l'IA a supposé que les réservations disponibles ne sont pas comptées comme « en cours » pour R2/R3. Cette hypothèse n'est pas utilisée dans les tests tant que Nadia ne l'a pas validée ; elle correspond à l'indice du TP selon lequel une réservation disponible n'est peut-être plus en cours.
+- Résultat après implémentation : 21 tests JUnit de réservation passent. Les tests couvrent R1 à R9 et l'exemple complet.
+- PIT réservation : couverture de lignes 100 % (64/64) et score de mutation 100 % (34/34).
+- Tests ajoutés pour tuer les mutants des filtres : distinction entre réservation DISPONIBLE et EN_ATTENTE, filtrage par adhérent dans le dépôt, et absence de promotion lorsqu'il n'y a plus de réservation en attente.
 
 **Décisions validées par Nadia**
 
 | Question posée | Réponse de Nadia |
 |---|---|
-| | |
+| Une réservation DISPONIBLE compte-t-elle encore comme une réservation en cours pour R2/R3 ? | Décision non encore validée par Nadia. Hypothèse temporaire retenue pour les tests : seules les réservations EN_ATTENTE comptent comme « en cours ». |
 
 ## MED-204 - Quality gate de mutation
 
