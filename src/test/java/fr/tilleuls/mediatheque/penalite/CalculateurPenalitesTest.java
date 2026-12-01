@@ -58,6 +58,14 @@ class CalculateurPenalitesTest {
     }
 
     @Test
+    void quatre_jours_de_retard_depasse_la_tolerance_d_un_seul_jour() {
+        Emprunt emprunt = empruntDe(TypeDocument.LIVRE);
+
+        assertEquals(new BigDecimal("0.20"),
+                calculateur.calculer(emprunt, RETOUR_PREVU.plusDays(4)));
+    }
+
+    @Test
     void un_retard_au_dela_de_la_tolerance_est_facture() {
         BigDecimal montant = calculateur.calculer(empruntDe(TypeDocument.LIVRE), RETOUR_PREVU.plusDays(5));
 

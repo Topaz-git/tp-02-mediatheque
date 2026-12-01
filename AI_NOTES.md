@@ -24,16 +24,18 @@ décisions, pas un roman.
 
 | | Avant | Après |
 |---|---|---|
-| Couverture de lignes | | |
-| Score de mutation | | |
+| Couverture de lignes | 75 % | 75 % |
+| Score de mutation | 74 % (43/58) | 76 % (44/58) |
 
 **Mutants survivants**
 
 | Classe, ligne | Mutant | Tué par quel test, ou pourquoi il ne peut pas l'être |
 |---|---|---|
-| | | |
+| EmpruntRepositoryEnMemoire, ligne 29 | `replaced boolean return with true` pour `emprunt.adherent().numero().equals(numeroAdherent)` | Tué par `le_nombre_d_emprunts_ne_compte_que_le_numero_de_l_adherent` : il enregistre un emprunt pour chaque adhérent et vérifie que chaque compteur reste à 1. |
+| CalculateurPenalites, ligne 29 | `changed conditional boundary` : `<` remplace `<= 0` | Équivalent dans une grille tarifaire valide : à exactement zéro jour facturable, les deux variantes rendent le même `0.00` sans différence observable, sans valeur entière entre 0 et 0. `quatre_jours_de_retard_depasse_la_tolerance_d_un_seul_jour` teste la vraie limite voisine. |
 
 **Test proposé par l'IA, modifié ou rejeté :**
+- J'ai conservé le test de frontière à 4 jours avec un montant exact de `0.20 €`. Pour tuer le mutant du dépôt mémoire, j'ai modifié une proposition trop limitée à un seul adhérent : j'ai ajouté un deuxième adhérent, sans quoi remplacer le filtre par `true` pouvait continuer à donner le même résultat.
 
 ## MED-203 - Les réservations
 

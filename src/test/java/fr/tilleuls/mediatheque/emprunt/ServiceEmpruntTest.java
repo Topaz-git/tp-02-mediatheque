@@ -56,6 +56,17 @@ class ServiceEmpruntTest {
     }
 
     @Test
+    void le_nombre_d_emprunts_ne_compte_que_le_numero_de_l_adherent() {
+        Adherent autre = new Adherent("A-0051", "Paul Durand", Categorie.ADULTE);
+        EmpruntRepositoryEnMemoire depot = new EmpruntRepositoryEnMemoire();
+        depot.enregistrer(new Emprunt(adulte, livre("L-0401"), MERCREDI, MERCREDI.plusDays(21)));
+        depot.enregistrer(new Emprunt(autre, livre("L-0402"), MERCREDI, MERCREDI.plusDays(21)));
+
+        assertEquals(1, depot.nombreEmpruntsEnCours("A-0042"));
+        assertEquals(1, depot.nombreEmpruntsEnCours("A-0051"));
+    }
+
+    @Test
     void un_adulte_ne_peut_pas_depasser_cinq_emprunts() {
         for (int i = 1; i <= 5; i++) {
             service.emprunter(adulte, livre("L-000" + i));
